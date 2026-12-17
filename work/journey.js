@@ -52,7 +52,7 @@ function findInput(parent,label,onchange){
  return q;
 }
 function search(term='',top=0){
- if(pick){picker.querySelector('input').focus();return}
+ if(pick){closeLooks(false);picker.querySelector('input').focus();return}
  const pane=modal('Search the archive');
  const q=findInput(pane,'Search names, records or phrases',show);
  const list=block(pane,'searchResults');
@@ -68,6 +68,7 @@ function startFromReader(id){
  beginPick(id,null,back);
 }
 function beginPick(start=null,end=null,back=0){
+ closeLooks(false);
  hidePanel();unhover();
  if(dlg.open)dlg.close();
  pick={start,end,back,full:document.body.classList.contains('full'),position:picker.parentNode.scrollTop};
@@ -117,6 +118,7 @@ function endPick(cancel){
  schedule();
 }
 function selectEndpoint(id){
+ if(pick)closeLooks(false);
  if(!pick)return;
  if(pick.start==null&&pick.end==null){
   pick.start=id;drawPicker();schedule();return;

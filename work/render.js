@@ -17,39 +17,60 @@ function guardFrameRate(now){
 }
 let canvasFallback;
 function initRenderer(){
+ function glowLevel(){
+  // Scale the light down when the archive is compressed onto a small screen.
+  return scheme.halos*Math.min(1,Math.max(.26,scale*.57))
+ }
  const groups=Uint8Array.from(files,f=>f.path.startsWith('Leela/')?1:f.path.startsWith('Mirror/')?2:0);
  const frameData=new Float32Array(files.length*4);
  const flat=new Uint16Array(edges.flat());
  function update(){
-  const q=scene.state;
+  const q=scene.state,scanning=scanEnabled(),angle=scanAngle(),cs=Math.cos(angle),sn=Math.sin(angle);
+  // The scanner lights up the actual moving nodes in its wake.
+  // Screen positions are transformed back to the round orbital plane.
   for(let i=0,j=0;i<points.length;i++,j+=4){
     const a=points[i];frameData[j]=a[0];frameData[j+1]=a[1];frameData[j+2]=a[2];
-    frameData[j+3]=(drag?.moving&&drag.id===i)?1:q[6*i+5];
+    let heat=(drag?.moving&&drag.id===i)?1:q[6*i+5];
+    if(scanning){
+      const dx=a[0]-origin[0],dy=a[1]-origin[1];
+      const x=dx*rollCos+dy*rollSin,y=(dy*rollCos-dx*rollSin)/orbitAspect;
+      const forward=x*cs+y*sn,behind=x*sn-y*cs;
+      if(forward>0&&behind>=0&&behind<forward*.25)
+        heat=Math.max(heat,.86*(1-behind/(forward*.25))**2*(1-progress*.6))
+    }
+    frameData[j+3]=heat;
   }
  }
  function fallback(surface){
   backend='Canvas 2D';
   const c=surface.getContext('2d'),sprites=new Map();
-  netScale=1.5;
+  netScale=1.5;let revision=-1,oldGlow=-1;
   function sprite(g,r){
    const k=mode+':'+g+':'+Math.round(r*3)+':'+dpr;
    if(sprites.has(k))return sprites.get(k);
-   const el=document.createElement('canvas');const side=Math.ceil(8*r+6);
+   const el=document.createElement('canvas');const side=Math.ceil(scheme.halos?Math.max(3*r+3,(9*r+6)*look.spread/100):3*r+6);
    el.width=el.height=Math.ceil(side*dpr);
    const b=el.getContext('2d');b.scale(dpr,dpr);
    const color=colors[mode][g],o=side*.5;
-   if(mode==='pulse'){
-     const light=b.createRadialGradient(o,o,0,o,o,side/2);light.addColorStop(0,color+'95');light.addColorStop(.4,color+'1e');light.addColorStop(1,color+'00');
-     b.fillStyle=light;b.fillRect(0,0,side,side)
+   if(scheme.halos){
+     const light=b.createRadialGradient(o,o,0,o,o,side/2);
+     light.addColorStop(0,color+byteHex(130*glowLevel()));
+     light.addColorStop(.38,color+byteHex(37*glowLevel()));
+     light.addColorStop(1,color+'00');b.fillStyle=light;b.fillRect(0,0,side,side)
    }
-   if(mode==='orbit'){b.fillStyle=color;b.fillRect(o-r*.83,o-r*.83,r*1.66,r*1.66)}
-   else {
-     if(mode==='atlas'&&r>2.2)dot(b,o,o,r+1,'#f6f2e7');
-     dot(b,o,o,r,color);if(mode==='pulse'&&r>2.3)dot(b,o,o,r*.54,'#eaffff')
+   if(mode==='atlas'&&r>2.15)dot(b,o,o,r+1,scheme.bg);
+   if(look.shape==='dots')dot(b,o,o,r,color);
+   else{
+     b.save();b.translate(o,o);
+     if(look.shape==='diamonds')b.rotate(Math.PI/4);
+     b.fillStyle=color;b.fillRect(-r*.87,-r*.87,r*1.74,r*1.74);b.restore()
    }
+   if(mode!=='atlas'&&r>2.3&&scheme.halos>.12)dot(b,o,o,r*.47,scheme.shine);
    const result={el,side};sprites.set(k,result);return result
   }
   return ()=>{
+   const glow=Math.round(glowLevel()*16);
+   if(revision!==styleRevision||oldGlow!==glow){oldGlow=glow;revision=styleRevision;sprites.clear()}
    // Limit the transient network bitmap on software displays; labels and
    // the Trace still use the full display scale. Avoid resampling static paper.
    const ratio=Math.max(.8,Math.min(dpr,netScale,Math.sqrt(1100000/(w*h))));
@@ -66,10 +87,10 @@ function initRenderer(){
      const bucket=frameData[i+3]+frameData[j+3]>0.94?3:d<1156*scale*scale?0:d<6724*scale*scale?1:2;
      segment(batches[bucket],x,y,u,v)
    }
-   c.strokeStyle=mode==='pulse'?'#93afff':mode==='atlas'?'#285752':'#e9c493';c.lineWidth=mode==='pulse'?.78:.68;
+   c.strokeStyle=scheme.link;c.lineWidth=mode==='pulse'?.78:.68;
    for(let k=0;k<4;k++){
-    c.globalAlpha=k===3?.34:edgeOpacity(k);
-    if(k===3)c.strokeStyle=mode==='atlas'?'#a0391f':colors[mode][0];
+    c.globalAlpha=Math.min(1,(k===3?.34:edgeOpacity(k))*scheme.linkGain);
+    if(k===3)c.strokeStyle=scheme.a;
     c.stroke(batches[k])
    }
    c.globalAlpha=1;
@@ -78,7 +99,7 @@ function initRenderer(){
      const r=frameData[j+2],heat=frameData[j+3];
      const {el,side}=sprite(groups[j>>2],r);
      c.drawImage(el,x-side*.5,y-side*.5,side,side);
-     if(heat>.14){c.globalAlpha=heat*.7;dot(c,x,y,r+.55,mode==='atlas'?'#b9391d':'#fff6d6');c.globalAlpha=1}
+     if(heat>.14){c.globalAlpha=heat*.7;dot(c,x,y,r+.55,scheme.shine);c.globalAlpha=1}
    }
   }
  }
@@ -90,6 +111,8 @@ function initRenderer(){
     uniform vec2 view;
     uniform float px,zoom;
     uniform highp int style;
+    uniform vec3 inkA,inkR,inkM,inkLink;
+    uniform float glowGain,linkGain,spread;
     vec2 clip(vec2 p){return (p/view*2.0-1.0)*vec2(1.,-1.);}
     vec4 at(int i){return texelFetch(state,ivec2(i,0),0);}
    `;
@@ -105,10 +128,10 @@ function initRenderer(){
       side=float((gl_VertexID&1)*2-1);
       vec2 p=(gl_VertexID<2?a.xy:b.xy)+normal*side*(.5+.65/px+.2*moving);
       gl_Position=vec4(clip(p),0.,1.);
-      vec3 line=style==0?vec3(.57,.69,1.):style==1?vec3(.12,.30,.27):vec3(.91,.78,.57);
-      vec3 litColor=style==0?vec3(.55,1.,.91):style==1?vec3(.64,.22,.1):vec3(1.,.42,.16);
+      vec3 line=inkLink;
+      vec3 litColor=inkA;
       float opacity=(style==0?.076:style==1?.019:.025)+(style==0?.138:style==1?.132:.09)*exp(-.019*d);
-      hue=vec4(mix(line,litColor,moving*.8),opacity+moving*.135);
+      hue=vec4(mix(line,litColor,moving*.8),min(1.,(opacity+moving*.135)*linkGain));
     }`;
    const edgeFS=`#version 300 es
     precision highp float;
@@ -119,33 +142,31 @@ function initRenderer(){
     flat out vec4 paint;flat out vec2 size;
     void main(){
       vec4 p=at(gl_VertexID);
-      vec3 a=style==0?vec3(.53,.98,.86):style==1?vec3(.64,.21,.12):vec3(1.,.47,.24);
-      vec3 r=style==0?vec3(.56,.70,1.):style==1?vec3(.10,.36,.35):vec3(.91,.88,.72);
-      vec3 m=style==0?vec3(.90,.59,1.):style==1?vec3(.43,.31,.5):vec3(.52,.78,.79);
-      paint=vec4(groupId==0u?a:groupId==1u?r:m,p.w);
+      paint=vec4(groupId==0u?inkA:groupId==1u?inkR:inkM,p.w);
       gl_Position=vec4(clip(p.xy),0.,1.);
       float radius=p.z*(1.+p.w*.25)*px;
-      gl_PointSize=ceil(max(4.,style==0?radius*8.+2.:radius*2.6+3.*px));
+      gl_PointSize=ceil(max(4.,max(radius*2.6+3.*px,glowGain>0.?(radius*9.+4.*px)*spread:0.)));
       size=vec2(radius,gl_PointSize);
     }`;
    const fs=`#version 300 es
     precision highp float;
     flat in vec4 paint;flat in vec2 size;
-    uniform highp int style;uniform float px;
+    uniform highp int style,shape;uniform float px,glowGain,spread;
+    uniform vec3 paper,shine;
     out vec4 pixel;
     void main(){
       vec2 d=abs(gl_PointCoord-.5)*size.y;
-      float r=size.x,t=style==2?max(d.x,d.y)*1.19:length(d);
+      float r=size.x,t=shape==2?(d.x+d.y)*.813:shape==1?max(d.x,d.y)*1.15:length(d);
       float body=1.-smoothstep(max(.0,r-.57),r+.57,t);
-      vec3 c=mix(paint.rgb,style==1?vec3(.8,.18,.06):vec3(1.,.98,.8),paint.w*.7);
-      float alpha=body;
-      if(style==0){
-        float fall=t/r;
-        float glow=exp(-.33*fall*fall)*(.29+.12*paint.w);
-        alpha=max(body,glow);
-        c=mix(c,vec3(.91,1.,1.),(1.-smoothstep(.35,.74,fall))*smoothstep(1.5,3.2,r/px));
+      vec3 c=mix(paint.rgb,shine,paint.w*.7);
+      float fall=length(d)/r;
+      float glow=exp(-.29*fall*fall/(spread*spread))*(.32+.12*paint.w)*glowGain;
+      float alpha=max(body,glow);
+      if(style!=1&&glowGain>.12){
+        c=mix(c,shine,(1.-smoothstep(.32,.7,fall))*smoothstep(1.6,3.2,r/px));
       }else if(style==1&&r>2.15*px){
-        alpha=max(alpha,1.-smoothstep(r+.6*px,r+1.15*px,t));c=mix(vec3(.965,.949,.906),c,body);
+        float rim=1.-smoothstep(r+.6*px,r+1.15*px,length(d));
+        alpha=max(alpha,rim);c=mix(c,paper,rim*(1.-body));
       }
       pixel=vec4(c,alpha);
     }`;
@@ -160,7 +181,20 @@ function initRenderer(){
     const vao=gl.createVertexArray();gl.bindVertexArray(vao);
     gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribIPointer(0,columns,kind,0,0);gl.vertexAttribDivisor(0,divisor);
     const [v,p,z,t]=['view','px','zoom','style'].map(name=>gl.getUniformLocation(program,name));
-    return ()=>{gl.useProgram(program);gl.bindVertexArray(vao);gl.uniform2f(v,w,h);gl.uniform1f(p,dpr);gl.uniform1f(z,scale);gl.uniform1i(t,layoutNames.indexOf(mode))}
+    const uniforms=['inkA','inkR','inkM','inkLink','paper','shine','glowGain','linkGain','shape','spread'].map(name=>gl.getUniformLocation(program,name));
+    let revision=-1;
+    return ()=>{
+      gl.useProgram(program);gl.bindVertexArray(vao);gl.uniform2f(v,w,h);gl.uniform1f(p,dpr);gl.uniform1f(z,scale);gl.uniform1i(t,layoutNames.indexOf(mode));
+      gl.uniform1f(uniforms[6],glowLevel());
+      if(revision!==styleRevision){
+        revision=styleRevision;
+        [scheme.a,scheme.r,scheme.m,scheme.link,scheme.bg,scheme.shine].forEach((ink,i)=>{
+          if(uniforms[i])gl.uniform3fv(uniforms[i],rgb(ink).map(value=>value/255))
+        });
+        gl.uniform1f(uniforms[9],look.spread/100);gl.uniform1f(uniforms[7],scheme.linkGain);
+        gl.uniform1i(uniforms[8],['dots','squares','diamonds'].indexOf(look.shape));
+      }
+    }
    }
    const lines=pipeline(edgeVS,edgeFS,flat,2,gl.UNSIGNED_SHORT,1);
    const dots=pipeline(vs,fs,groups,1,gl.UNSIGNED_BYTE,0);

@@ -9,7 +9,7 @@ patch={i:d[f['path']] for i,f in enumerate(files) if d[f['path']]!=f['text']}
 assert len(files)==len(d)==1298
 for i,f in enumerate(files):assert patch.get(i,f['text'])==d[f['path']]
 def enc(buf):return base64.b64encode(buf).decode()
-s=(p/'frame.html').read_text().replace('__STYLE__',(p/'skins.css').read_text()+(p/'reading.css').read_text()).replace('__SCRIPT__',(p/'ui.js').read_text()+(p/'article.js').read_text()+(p/'reader.js').read_text()+(p/'journey.js').read_text()+(p/'features.js').read_text()+(p/'sim.js').read_text()+(p/'render.js').read_text()+(p/'drag.js').read_text()+(p/'map.js').read_text())
+s=(p/'frame.html').read_text().replace('__STYLE__',(p/'skins.css').read_text()+(p/'reading.css').read_text()+(p/'appearance.css').read_text()).replace('__SCRIPT__',(p/'ui.js').read_text()+(p/'article.js').read_text()+(p/'reader.js').read_text()+(p/'journey.js').read_text()+(p/'features.js').read_text()+(p/'sim.js').read_text()+(p/'render.js').read_text()+(p/'drag.js').read_text()+(p/'appearance.js').read_text()+(p/'views.js').read_text()+(p/'map.js').read_text())
 for a,k in [('XY','xy'),('EDGES','edges')]:
  s=s.replace('__'+a+'__',json.dumps([list(map(float if a=='XY' else int,x.split())) for x in (p/k).read_text().splitlines()[int(a=='EDGES'):]]))
 for a in ['atlas','orbit','labels']:s=s.replace('__'+a.upper()+'__',(p/(a+'.json')).read_text())

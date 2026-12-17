@@ -7,6 +7,8 @@
 <style>__STYLE__</style>
 <body class="__INITIAL__">
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="moonIcon" viewBox="0 0 24 24"><path d="M20.6 15A9.5 9.5 0 0 1 9 3.4 9.3 9.3 0 1 0 20.6 15Z"/><path d="M17 3v6m-3-3h6"/></symbol>
+<symbol id="sunIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
 <symbol id="lens" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
 <symbol id="fiticon" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><circle cx="12" cy="12" r="2"/></symbol>
 <symbol id="emblem" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16"/><ellipse cx="20" cy="20" rx="8" ry="19" transform="rotate(43 20 20)"/><ellipse cx="20" cy="20" rx="8" ry="19" transform="rotate(-43 20 20)"/><circle cx="20" cy="20" r="2" fill="currentColor"/></symbol>
@@ -14,7 +16,11 @@
 </svg>
 <header><div class="brand"><svg><use href="#emblem"/></svg><strong>Marathon <em>Brane</em></strong></div>
 <nav aria-label="Visual direction"><button data-mode="pulse"><svg><use href="#traceicon"/></svg>Pulse</button><button data-mode="atlas"><svg viewBox="0 0 24 24"><path d="m2 5 6-3 8 3 6-3v17l-6 3-8-3-6 3zM8 2v17m8-14v17"/></svg>Atlas</button><button data-mode="orbit"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="12" transform="rotate(50 12 12)"/></svg>Orbit</button></nav>
-<div class="actions"><button id="find" aria-label="Search archive"><svg><use href="#lens"/></svg><span>Search archive</span><kbd>/</kbd></button><button id="info" aria-label="About the archive">i</button></div></header>
+<div class="actions">
+<button id="night" class="daySwitch"><svg aria-hidden="true"><use href="#moonIcon"/></svg><span>Night</span></button>
+<button id="looks" aria-expanded="false" aria-controls="appearance" aria-label="Appearance" aria-keyshortcuts="A" title="Appearance (A)">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="6" style="color:var(--a)"/><circle cx="7.5" cy="15" r="6" style="color:var(--r)"/><circle cx="16.5" cy="15" r="6" style="color:var(--m)"/></svg><span>Appearance</span></button>
+<button id="find" aria-label="Search archive"><svg><use href="#lens"/></svg><span>Search archive</span><kbd>/</kbd></button><button id="info" aria-label="About the archive">i</button></div></header>
 <main><section id="map"><canvas id="backdrop" aria-hidden="true"></canvas><canvas id="network" aria-hidden="true"></canvas><canvas id="sky" aria-label="Interactive lore map. Pull a node to move its neighbors. Flick to throw it or Shift-drag to pin. Use Reset layout to restore original positions. Drag empty space to pan, zoom with the controls, or use Search archive to read any record."></canvas>
 <div id="special"></div><div id="physicsBar">
 <button id="physics" aria-expanded="false" aria-controls="physicsPanel"><svg viewBox="0 0 24 24"><path d="M1 12h4l3-8 5 16 3-12 3 4h4"/></svg>Physics</button>
@@ -33,7 +39,7 @@
 </section><div id="tip" hidden></div>
 <div class="tools"><button id="resetLayout" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8.4 8.4 0 1 1 1.2 7"/></svg>Reset layout</button><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="fit" aria-label="Fit all" title="Fit map without resetting nodes"><svg><use href="#fiticon"/></svg></button><button id="expand" aria-label="Toggle full map" title="Toggle full map">⤢</button></div>
 <div id="legend"><span>Analysis</span><span>Records</span><span>Mirror</span></div>
-<div class="orbitonly reticle micro">NAV &nbsp; / &nbsp; <b id="factor">1.00</b> ×</div>
+<div class="orbitonly reticle micro"><button id="cycleOrbit" title="Cycle Orbit views" aria-label="Cycle Orbit views"><span id="orbitView">Orrery</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 5 7 7-7 7"/></svg></button><b id="factor">1.00</b> ×</div>
 <div class="atlasonly compass">N<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="15"/><path d="M24 1 29 24 24 46 19 24ZM3 24H45"/><path d="M24 1 29 24H24Z" fill="currentColor"/></svg></div>
 </section>
 <aside><div id="panel">

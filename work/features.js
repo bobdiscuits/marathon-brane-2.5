@@ -1,4 +1,7 @@
 let rotation=0;
+function manualDial(){
+ if(mode==='orbit'&&look.spin)changeLook({spin:false})
+}
 function arrange(){
  let slot=$('special');slot.replaceChildren();
  if(mode==='pulse'){
@@ -8,7 +11,7 @@ function arrange(){
  }else if(mode==='atlas'){
  button(slot,'Compare passages  ↗',compare,'special')
  }else{
- let r=document.createElement('input');r.type='range';r.min=-180;r.max=180;r.value=rotation;r.setAttribute('aria-label','Rotate orbits');let out=button(slot,rotation+'°',()=>{rotation=0;r.value=0;out.textContent='0°';base()},'angle');out.title='Reset rotation';r.oninput=()=>{rotation=Number(r.value);out.textContent=rotation+'°';base()};slot.prepend(r)
+ let r=document.createElement('input');r.type='range';r.min=-180;r.max=180;r.value=Math.round(rotation);r.setAttribute('aria-label','Rotate orbits');let out=button(slot,Math.round(rotation)+'°',()=>{manualDial();rotation=0;r.value=0;out.textContent='0°';base()},'angle');out.title='Reset rotation';r.oninput=()=>{manualDial();rotation=Number(r.value);out.textContent=rotation+'°';base()};slot.prepend(r)
  }}
 function compare(){
  let pane=modal('Parallel reading   /   '+(examples[story]?'Mirror · June 22, 2026':'Selected records'));$('dialog').classList.add('wide');let spread=block(pane,'spread');

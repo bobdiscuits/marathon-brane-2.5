@@ -8,7 +8,8 @@ const layoutNames=['pulse','atlas','orbit'];
 const fixedStep=1000/120;
 const time=()=>performance.now();
 const pointerWorld=(x,y)=>{
-  const [co,si]=orient(), u=(x-origin[0])/scale,v=(y-origin[1])/scale;
+  const [co,si]=orient(),dx=(x-origin[0])/scale,dy=(y-origin[1])/scale;
+  const u=dx*rollCos+dy*rollSin,v=(dy*rollCos-dx*rollSin)*(.82/orbitAspect);
   return [u*co+v*si/.82,v*co-u*si*.82];
 };
 function initPhysics(mod) {
@@ -60,12 +61,11 @@ function wakePhysics(){
 }
 function projectAll(){
   if(!scene||!origin||!points.length)return;
-  const [co,si]=orient(), [cx,cy]=origin;
+  const [co,si]=orient();
   const s=scene.state,t=maps[mode],rest=scene.sleep&&!scene.dirty;
   for(let i=0;i<points.length;i++){
     const x=rest?t[i][0]:s[i*6], y=rest?t[i][1]:s[i*6+1];
-    points[i][0]=cx+(x*co-y*si/.82)*scale;
-    points[i][1]=cy+(y*co+x*si*.82)*scale;
+    projectMap(x,y,co,si,points[i]);
   }
   fieldDirty=true;
 }
@@ -109,7 +109,10 @@ function tickPhysics(now){
   carry-=count*fixedStep;
   const speed=scene.api.advance(count);
   scene.tick+=count;
-  if(speed<.055&&!drag&&!flow){
+  if(mode==='orbit'&&look.spin)turnOrbits(count);
+  // A stationary solver can still be driving an explicitly rotating camera.
+  const spinning=mode==='orbit'&&look.spin&&!reduced.matches;
+  if(speed<.055&&!drag&&!flow&&!spinning){
     scene.quiet+=dt;if(scene.quiet>620){scene.sleep=true;updateReset()}
   }else scene.quiet=0;
   projectAll();
@@ -133,8 +136,9 @@ function drawWaves(){
  for(let k=list.length-1;k>=0;k--){
    const {x,y,start}=list[k],age=(scene.tick-start)/120;
    if(age>1.12){list.splice(k,1);continue}
-   const cx=origin[0]+(x*co-y*si/.82)*scale,cy=origin[1]+(y*co+x*si*.82)*scale;
-   ctx.setTransform(co*dpr,si*.82*dpr,-si/.82*dpr,co*dpr,cx*dpr,cy*dpr);
+   const [cx,cy]=projectMap(x,y,co,si);
+   ctx.setTransform(dpr,0,0,dpr,cx*dpr,cy*dpr);
+   ctx.rotate(roll);ctx.scale(1,orbitAspect/.82);ctx.transform(co,si*.82,-si/.82,co,0,0);
    ctx.globalAlpha=.36*(1-age/1.12)**2;
    ctx.beginPath();ctx.arc(0,0,305*age*scale,0,2*Math.PI);ctx.stroke()
  }
@@ -207,7 +211,7 @@ function drawPins(){
   for(let i of scene.pins){
     if(drag?.moving&&drag.id===i)continue;
     let [x,y,r]=points[i];let s=r+5;
-    ctx.strokeStyle=mode==='atlas'?'#702612':'#f3edce';ctx.beginPath();
+    ctx.strokeStyle=scheme.fg;ctx.beginPath();
     ctx.moveTo(x,y-s);ctx.lineTo(x+s,y);ctx.lineTo(x,y+s);ctx.lineTo(x-s,y);ctx.closePath();ctx.stroke()
   }
   ctx.restore();

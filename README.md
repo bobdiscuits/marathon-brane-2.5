@@ -6,6 +6,24 @@ What could Durandal control? Select **Trace connection**, then **Read Trace**. F
 
 [![A Trace between Engineering, Durandal and Docking Bay One in Pulse](media/pulse.png)](https://bobdiscuits.github.io/marathon-brane-2.5/)
 
+## Find your view
+
+Select **Appearance** (the three circles on a phone), or press **A**. The map stays live while you work. Each map remembers its own colors and lighting in your browser.
+
+| Map | Try a look | What to do |
+| --- | --- | --- |
+| Atlas | [Midnight relief](https://bobdiscuits.github.io/marathon-brane-2.5/?map=atlas&palette=midnight&view=relief) · [Graphite etching](https://bobdiscuits.github.io/marathon-brane-2.5/?map=atlas&palette=graphite&view=etching) · [Cobalt survey](https://bobdiscuits.github.io/marathon-brane-2.5/?map=atlas&palette=cobalt&view=survey) | Select the moon or sun on the map or in an article to switch between your daytime and nighttime colors. Adjust the paper brightness separately from the dots. |
+| Orbit | [Eclipse at an incline](https://bobdiscuits.github.io/marathon-brane-2.5/?map=orbit&palette=eclipse&view=inclined) · [Phosphor radar](https://bobdiscuits.github.io/marathon-brane-2.5/?map=orbit&palette=phosphor&view=radar) · [Solar orrery](https://bobdiscuits.github.io/marathon-brane-2.5/?map=orbit&palette=solar&view=orrery) | Click the view name on the map to change the angle. Watch the sweep light up the records or turn on **Auto-rotate** under **Map**. |
+| Pulse | [Aurora nebula](https://bobdiscuits.github.io/marathon-brane-2.5/?map=pulse&palette=aurora&view=nebula) · [Ultraviolet filaments](https://bobdiscuits.github.io/marathon-brane-2.5/?map=pulse&palette=ultraviolet&view=filaments) · [Lagoon fireflies](https://bobdiscuits.github.io/marathon-brane-2.5/?map=pulse&palette=lagoon&view=fireflies) | Try a flick in Fireflies to see trails from moving nodes. Switch to Filaments to follow links between hubs. |
+
+[![Midnight Atlas with shaded islands, amber analysis, cyan records and a dark reading panel](media/midnight.png)](https://bobdiscuits.github.io/marathon-brane-2.5/?map=atlas&palette=midnight&view=relief)
+
+**Looks** holds the palettes, views and brightness controls. Under **Map**, change individual colors, node size and shape, glow spread, link visibility and labels. **Trace** lets you replay a route while adjusting its color, glow, width, background brightness and speed.
+
+**Copy look link** shares a preview. Choose **Keep this look** or edit it to save it locally. **Reset** in Appearance restores that map’s style and keeps your pins and Trace.
+
+[![Inclined Orbit beside its palette choices and inclination control](media/orbit.png)](https://bobdiscuits.github.io/marathon-brane-2.5/?map=orbit&palette=eclipse&view=inclined)
+
 ## Follow a passage
 
 [Start with Durandal](https://bobdiscuits.github.io/marathon-brane-2.5/?map=pulse#note=Brane%2FCharacters%2FDurandal&trace=104.143.0) and choose a numbered citation to open its source. **Back** returns you to your place. Open **Contents** to jump to a section, **Links** to browse connected notes, or **Source** for the original Markdown. On phones, those tools live under **Explore**.

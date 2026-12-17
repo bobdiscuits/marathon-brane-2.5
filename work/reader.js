@@ -4,6 +4,7 @@ let book=null,pageKey=0,serial=0,peekTimer=0,pageZoom=1;
 const keyOf=item=>item.id+'|'+(item.line||0)+'|'+(item.variant||'')+'|'+(item.section||'');
 function mapURL(){
  const url=new URL(location.href);url.hash='';
+ if(previewMode!==mode)clearPresetQuery(url);
  if(url.protocol!=='file:')url.searchParams.set('map',mode);
  return url.href;
 }
@@ -79,6 +80,7 @@ function openArticle(item,restoring=false){
  const headerTitle=elem(top,'span','liveTitle',niceName(id));
  headerTitle.prepend(elem(document.createDocumentFragment(),'span','topType',e.type));
  const tools=block(bar,'readerTools');$('close').before(tools);
+ if(mode==='atlas')addDayButton(tools);
  const size=button(tools,'Aa',()=>{
   pageZoom=pageZoom===1?1.16:pageZoom>1?.91:1;
   book.scroll.style.setProperty('--textZoom',pageZoom);updateReading();

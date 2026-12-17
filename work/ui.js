@@ -16,7 +16,7 @@ function link(parent,text,url){let a=document.createElement('a');a.href=url;a.te
 function modal(text){document.querySelectorAll('.sticky .toplink').forEach(n=>n.remove());$('dialog').classList.remove('wide');hidePanel();let pane=$('content');pane.replaceChildren();$('path').textContent=text;if(!$('dialog').open)$('dialog').showModal();$('dialog').scrollTop=0;return pane}
 const number=n=>String(n).padStart(2,'0');
 function choose(n){
- if(!ready)return;if(pick)endPick(false);story=n;document.body.classList.remove('full');document.querySelector('aside').scrollTop=0;
+ if(!ready)return;closeLooks(false);if(pick)endPick(false);story=n;document.body.classList.remove('full');document.querySelector('aside').scrollTop=0;
  if(progress){old=steps.slice();cross=progress;progress=0}active=false;paused=false;avoided=undefined;target=0;steps=[];focus=-1;
  let e=examples[story];if(e)[from,to]=e;
  $('chapter').textContent=e?number(n+1)+'   /   '+e[7]:'Custom Trace';$('total').textContent=e?number(n+1)+' / 04':'Custom';$('question').textContent=e?e[2]:'Where do the records meet?';$('lede').textContent=e?e[3]:'Follow the links between these notes. Each step opens in the archive.';
@@ -29,15 +29,25 @@ $('close').onclick=()=>$('dialog').close();$('dialog').onclose=()=>{if(!dlg.open
 $('cases').onclick=()=>{let pane=modal('Choose a starting point');examples.forEach((e,n)=>button(pane,number(n+1)+'   '+e[2],()=>{$('dialog').close();choose(n)},'result'));button(pane,'Custom Trace',()=>beginPick(),'result')};
 $('info').onclick=()=>{let el=modal('About   /   The Marathon Brane');for(let [a,t] of [
  ['One archive, three maps','Switch views with a Trace active to keep the same route. Pull a node to stretch the network, let go to watch it settle or flick it to throw. Drag empty space to pan. Tap open space to ripple through the network. Shift-drag to pin, or turn on Pin after every drag under Physics. Select a node to read it. Zoom with + and −. Reset layout clears pins, restores the original nodes and keeps your Trace, zoom and rotation. The map then rests until your next drag or wave. Each map holds its own arrangement until you reload. The map shows 1,298 notes and 5,346 distinct pairs linked in either direction. Tags and self-links are omitted.'],
+ ['Appearance','Press A or open Appearance to change the view, colors and lighting. Each map remembers its own settings on this device. Copy look link shares a preview. Reset in Appearance restores the colors and view of this map. Reset layout still returns its nodes to their starting positions.'],
  ['How to Trace','Select Trace connection on a starter question, then Read Trace to move between passages. To build your own, open any note and select Trace from here. Pick a destination on the map or search for it. Select the words between stops to see the link in context.'],
  ['Sources first','The 954 individual records open on their captured Mirror text. Open Source for the Leela note, full Mirror and raw Markdown. Select Karnemir to visit the original page online. Analysis and theory are separate. The graph describes document links. It cannot establish causation.'],
  ['What the archive covers','The local Mirror was captured June 22, 2026. It contains 1,102 entries, including 140 without body text. This edition preserves those gaps. December 10 site snapshot. Game material © Bungie, Inc. Analysis © The Marathon Brane (Bob Discuits), CC BY 4.0. Marathon Brane 2.5 is an independent fan archive.']]){let h=document.createElement('h2');h.textContent=a;el.append(h);block(el,'',t)}
  let r=block(el,'row');r.style.marginTop='20px';link(r,'2.5 source & credits ↗','https://github.com/bobdiscuits/marathon-brane-2.5');link(r,'Original site ↗','https://bobdiscuits.github.io/marathon-brane/');link(r,'Rust engine · MPL 2.0 ↗','https://github.com/bobdiscuits/brane-engine/tree/2075cfbe63d45816789769d6a52688f2f71c3707');link(r,'Source rights ↗','https://github.com/bobdiscuits/marathon-brane/blob/main/CONTENT-LICENSE.md')};
-$('tune').onclick=()=>{let pane=modal('Trace controls');for(let [name,low,high,value,cb] of [['Background brightness',35,100,brightness,x=>brightness=x],['Playback speed',35,200,tempo,x=>tempo=x]]){let l=block(pane,'',name+' · '+Math.round(value*100)+'%');let r=document.createElement('input');r.type='range';r.min=low;r.max=high;r.value=Math.round(value*100);r.setAttribute('aria-label',name);r.oninput=()=>{l.textContent=name+' · '+r.value+'%';cb(r.value/100);schedule()};pane.append(r)}block(pane,'ref',reduced.matches?'System reduced motion is on.':'Use the playback slider below an active Trace to pause it at any point.')};
+$('tune').onclick=()=>openLooks('Trace');
 document.onkeydown=e=>{if($('dialog').open)return;
+ if(inspecting&&e.key==='Escape'&&!drag){e.preventDefault();closeLooks();return}
+ if(!e.repeat&&!e.metaKey&&!e.altKey&&!e.ctrlKey&&!e.target.matches('input[type=search]')&&e.key.toLowerCase()==='a'){e.preventDefault();$('looks').click();return}
  if(pick&&e.key==='Escape'){e.preventDefault();if(drag)abortGesture();else endPick(true);return}
  if(e.target.matches('input[type=search]'))return;
  if(drag){if(e.key==='Escape')abortGesture();return;}if(e.key==='/'){e.preventDefault();$('find').click()}if(e.key==='Escape'&&document.body.classList.contains('full'))$('expand').click()};
-function switchTo(m){abortGesture();finishReset();hidePanel();mode=m;document.body.classList.remove('pulse','atlas','orbit');document.body.classList.add(m);document.title='Marathon Brane · '+m[0].toUpperCase()+m.slice(1);document.querySelectorAll('nav button').forEach(el=>el.setAttribute('aria-pressed',m===el.dataset.mode));unhover();if(ready){useScene();fit();arrange();if(pick)schedule()}}
-for(let el of document.querySelectorAll('nav button'))el.onclick=()=>switchTo(el.dataset.mode)
-$('expand').onclick=()=>{document.body.classList.toggle('full');fit()};
+function switchTo(m){abortGesture();finishReset();hidePanel();mode=m;document.body.classList.remove('pulse','atlas','orbit');document.body.classList.add(m);applyLook(false);if(inspecting)drawControls();document.title='Marathon Brane · '+m[0].toUpperCase()+m.slice(1);document.querySelectorAll('nav button').forEach(el=>el.setAttribute('aria-pressed',m===el.dataset.mode));unhover();if(ready){useScene();arrange();fit();if(pick)schedule()}}
+for(let el of document.querySelectorAll('nav button'))el.onclick=()=>{
+ switchTo(el.dataset.mode);
+ if(!active&&!pick&&!inspecting)asidePane.scrollTop=0;
+ if(location.protocol!=='file:'){
+  const url=new URL(previewMode===mode?lookURL():mapURL());
+  url.hash=location.hash;history.replaceState(history.state,'',url)
+ }
+}
+$('expand').onclick=()=>{if(inspecting){inspecting.full=false;closeLooks(false)}document.body.classList.toggle('full');fit()};
