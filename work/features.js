@@ -4,7 +4,7 @@ function arrange(){
  if(mode==='pulse'){
  button(slot,'✧  Surprise me',()=>{let ids=files.map((f,i)=>provenance[f.path]?i:-1).filter(i=>i>=0);const rand=()=>ids[Math.floor(Math.random()*ids.length)];let best=0;
  for(let k=0;k<22;k++){let id=rand(),end=rand(),r=request({op:'trace',id,end});if(r?.length>best){from=id;to=end;best=r.length}if(best>=6)break}
- if(best){choose(4);fit();active=true;route();$('question').textContent='Follow the unexpected.';$('lede').textContent='Two randomly selected records from the archive. Look for a shared detail, or see if the path simply passes through an index.'}},'special')
+ if(best){choose(4);fit();activateTrace();$('question').textContent='Follow the unexpected.';$('lede').textContent='Two randomly selected records from the archive. Look for a shared detail, or see if the path simply passes through an index.'}},'special')
  }else if(mode==='atlas'){
  button(slot,'Compare passages  ↗',compare,'special')
  }else{

@@ -8,7 +8,7 @@ function orient() {
 }
 function nearest(x,y,touch=false) {
   // Trace waypoints and visible labels remain grabbable in dense areas.
-  for (const i of active ? steps : [from,to]) {
+  for (const i of pick ? [] : active ? steps : [from,to]) {
     const [a,b,r]=points[i];
     if(Math.hypot(a-x,b-y)<=r+1.5)return i;
   }
@@ -18,7 +18,7 @@ function nearest(x,y,touch=false) {
   let best=Infinity,id=-1;
   points.forEach(([a,b,r],i)=>{
     const d=Math.hypot(x-a,y-b);
-    const radius=Math.max(touch?12:6,r+3,active && steps.includes(i)?r+4:0);
+    const radius=Math.max(touch?12:6,r+3,!pick && active && steps.includes(i)?r+4:0);
     if (d<=radius && (d<best || (d===best && scene.pins.has(i)))) {best=d;id=i}
   });
   return id;
@@ -35,7 +35,7 @@ function showHover(x,y) {
   const tip=$('tip');
   tip.hidden=hover<0;
   if (hover>=0) {
-    tip.textContent=category(hover)+' · '+neighbors[hover].length+' links · '+(scene.pins.has(hover)?'Drag to release':'Pull or flick');
+    tip.textContent=pick?(pick.start==null?'Start at ':'Trace to ')+niceName(hover):entries[hover].type+' · Click to read · '+(scene.pins.has(hover)?'Drag to release':'Drag to move');
     tip.style.left=Math.max(0,Math.min(w-tip.offsetWidth-5,x+14))+'px';
     tip.style.top=(y>tip.offsetHeight+42 ? y-tip.offsetHeight-18 : y+22)+'px';
   }
@@ -183,8 +183,8 @@ canvas.onpointerup=e=>{
   if (!d.moving) {
     if (d.id>=0) {
       if(d.shift || e.shiftKey)setPin(d.id,!scene.pins.has(d.id));
-      else read(d.id);
-    } else if(live && !reduced.matches) kick(...pointerWorld(x,y));
+      else mapSelection(d.id);
+    } else if(!pick && live && !reduced.matches) kick(...pointerWorld(x,y));
     return;
   }
   if (d.id>=0) {

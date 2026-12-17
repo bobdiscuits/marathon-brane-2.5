@@ -2,9 +2,17 @@
 
 [**Open the interactive archive**](https://bobdiscuits.github.io/marathon-brane-2.5/) · [Atlas](https://bobdiscuits.github.io/marathon-brane-2.5/?map=atlas) · [Orbit](https://bobdiscuits.github.io/marathon-brane-2.5/?map=orbit) · [Watch 12 seconds of Pulse](media/Live-physics.mp4)
 
-What could Durandal control? Start with **Trace connection**. Follow the ship’s door specification to Durandal and then to an order at the docking bay. Open the records to read what they actually say. Choose **Try without** on Durandal to look for another route.
+What could Durandal control? Select **Trace connection**, then **Read Trace**. Follow the ship’s door specification to Durandal and then to an order at the docking bay. Open the records to read what they actually say. Choose **Try without** on Durandal to look for another route.
 
 [![A Trace between Engineering, Durandal and Docking Bay One in Pulse](media/pulse.png)](https://bobdiscuits.github.io/marathon-brane-2.5/)
+
+## Follow a passage
+
+[Start with Durandal](https://bobdiscuits.github.io/marathon-brane-2.5/?map=pulse#note=Brane%2FCharacters%2FDurandal&trace=104.143.0) and choose a numbered citation to open its source. **Back** returns you to your place. Open **Contents** to jump to a section, **Links** to browse connected notes, or **Source** for the original Markdown. On phones, those tools live under **Explore**.
+
+[![Durandal’s article with linked sources, section navigation and a map of connected notes](media/reader.png)](https://bobdiscuits.github.io/marathon-brane-2.5/?map=pulse#note=Brane%2FCharacters%2FDurandal&trace=104.143.0)
+
+Choose **Trace from here** in any article, then select another dot or type a name. Select the words between stops to inspect the underlying link. **Copy Trace** shares the route. **Copy link** in the reader shares the note and any active route. Your camera, pins and dragged positions stay local.
 
 ## Explore the archive
 

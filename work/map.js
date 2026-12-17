@@ -58,7 +58,7 @@ function paint(now){
  const previous=progress;
  let dt=Math.min(48,Math.max(0,now-last))*tempo;last=now;
  if(!paused)progress=reduced.matches?target:target?Math.min(1,progress+dt/(mode==='atlas'?1620:mode==='orbit'?1420:1240)):Math.max(0,progress-dt/770);
- cross=reduced.matches?0:Math.max(0,cross-dt/930);let strength=Math.min(1,progress+cross*1.35);
+ cross=reduced.matches?0:Math.max(0,cross-dt/930);let strength=pick?0:Math.min(1,progress+cross*1.35);
  if($('scrub')&&!paused)$('scrub').value=progress*100;
  let atlas=mode==='atlas',pulse=mode==='pulse',orbit=mode==='orbit',C=colors[mode],accent=C[3];
  ctx.clearRect(0,0,w,h);
@@ -74,7 +74,7 @@ function paint(now){
  }
  drawWaves();drawPins();
  labelHits=[];
- let used=[];const protectedDots=[from,to,...steps];
+ let used=[];const protectedDots=pick?[pick.start??pick.end].filter(i=>i!=null):[from,to,...steps];
  if (drag?.moving && drag.id>=0)protectedDots.push(drag.id);
  let slotNext=new Map();
  function label(x,y,r,text,alpha,color,center=false,id=-1){
@@ -100,18 +100,22 @@ function paint(now){
  if(p>0&&p<1)dot(ctx,X,Y,3.8,atlas?accent:'#fffcda')}
  ctx.globalAlpha=a;dot(ctx,x,y,r+2,accent);ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(x,y,r+5,0,7);ctx.stroke();if(orbit){ctx.strokeRect(x-9,y-9,18,18)}
  });ctx.restore()}
- trail(old,cross);trail(steps,progress);
+ if(!pick){trail(old,cross);trail(steps,progress);}
  let ring=(id,c)=>{let [x,y,r]=points[id];ctx.beginPath();ctx.arc(x,y,r+7,0,7);ctx.strokeStyle=c;ctx.lineWidth=1.3;ctx.stroke()};
  const held=drag?.moving?drag.id:-1;
  if(held>=0){
   ring(held,atlas?'#28261b':'#fefefa');
   label(...points[held],title(held).slice(0,30),1,atlas?'#78200d':'#ffffff',false,held);
  }
- if(!active){ctx.globalAlpha=(1-strength)*.9;ring(from,accent);ring(to,accent);ctx.globalAlpha=1}
- if(hover>=0||focus>=0){let id=hover>=0?hover:steps[focus];if(id!==undefined){let [x,y,r]=points[id];ctx.save();if(hover>=0){ctx.beginPath();for(let k of neighbors[id])segment(ctx,x,y,points[k][0],points[k][1]);ctx.strokeStyle=atlas?'#993c2288':'#ffffff66';ctx.lineWidth=1;ctx.stroke()}
+ if(pick){
+  const locked=pick.start??pick.end;
+  if(locked!=null){ring(locked,C[0]);label(...points[locked],niceName(locked).slice(0,32),1,C[0],false,locked)}
+ }
+ if(!active&&!pick){ctx.globalAlpha=(1-strength)*.9;ring(from,accent);ring(to,accent);ctx.globalAlpha=1}
+ if(hover>=0||(!pick&&focus>=0)){let id=hover>=0?hover:steps[focus];if(id!==undefined){let [x,y,r]=points[id];ctx.save();if(hover>=0){ctx.beginPath();for(let k of neighbors[id])segment(ctx,x,y,points[k][0],points[k][1]);ctx.strokeStyle=atlas?'#993c2288':'#ffffff66';ctx.lineWidth=1;ctx.stroke()}
  ring(id,atlas?'#161619':'#fff');label(x,y,r,title(id).slice(0,30),1,accent,false,id);ctx.restore()}}
- if(progress>0)steps.forEach((id,k)=>{if(id!==hover&&id!==held&&k!==focus)label(...points[id],title(id).slice(0,29),motion.reveal(progress,k,steps.length),accent,false,id)});
- if(pulse){for(let id of (w<550?[18,84,86,805,79,69]:[18,84,86,805,79,69,5,463,76,40,85,78,25,87]))if(id!==hover&&id!==held)label(...points[id],title(id),.94*(1-strength*.58)*(steps.includes(id)?1-motion.ease(progress*3):1),'#e2eaff',false,id)}
+ if(!pick&&progress>0)steps.forEach((id,k)=>{if(id!==hover&&id!==held&&k!==focus)label(...points[id],title(id).slice(0,29),motion.reveal(progress,k,steps.length),accent,false,id)});
+ if(pulse||pick){for(let id of (w<550?[18,84,86,805,79,69]:[18,84,86,805,79,69,5,463,76,40,85,78,25,87]))if(id!==hover&&id!==held&&id!==(pick?.start??pick?.end))label(...points[id],title(id),.94*(1-strength*.58)*(!pick&&steps.includes(id)?1-motion.ease(progress*3):1),atlas?'#283e36':'#e2eaff',false,id)}
  else for(let [x,y,str] of labels[mode]){let [co,si]=orient();label(origin[0]+(x*co-y*si/.82)*scale,origin[1]+(y*co+x*si*.82)*scale,0,str,(atlas?1:.88)*(1-strength*.58),atlas?'#283e36':'#ebddbd',true);}
  slotCache=slotNext;
  if(!progress&&!active)steps=[];
@@ -141,7 +145,7 @@ async function init(){
  let originals=JSON.parse(decoder.decode(await inflate('__RAW__')));for(let i in originals)files[i].text=originals[i];provenance=JSON.parse(decoder.decode(await inflate('__PROV__')));
  neighbors=files.map(()=>[]);for(let [i,j] of edges){neighbors[i].push(j);neighbors[j].push(i)}
  examples.forEach((e,n)=>{let el=button($('stories'),e[7],()=>choose(n));el.dataset.number=number(n+1);el.title=e[7]});
- initRenderer();initPhysics(physicsModule);
- ready=true;arrange();$('stat').textContent='Rust · '+backend+' · 1,298 nodes · 5,346 links';choose(0)
+ indexArticles();initRenderer();initPhysics(physicsModule);
+ ready=true;arrange();$('stat').textContent='Rust · '+backend+' · 1,298 nodes · 5,346 links';choose(0);restoreInitialPage()
 }
 init().catch(e=>{$('goLabel').textContent='Could not load graph';$('stat').textContent=e.message;physicsPanel.hidden=false;console.error(e)})

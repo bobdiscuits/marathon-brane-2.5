@@ -12,10 +12,10 @@ let receipts=await p.evaluate(()=>{let map=new Map(files.map(x=>[x.path,x.text])
 }
 await p.click('#go');await p.waitForFunction(()=>progress===1);await p.screenshot({path:dir+'/'+mode+width+'-on.png'});
 assert.deepEqual(await p.evaluate(()=>steps),[104,18,143]);await p.locator('.ref button').first().click();assert(await p.locator('mark').count());await p.click('#close');
-await p.getByText('Try without').first().click();await p.waitForFunction(()=>progress===1);assert.deepEqual(await p.evaluate(()=>steps),[104,91,143]);await p.click('#go');
+await p.getByText('Try without').first().click();await p.waitForFunction(()=>progress===1);assert.deepEqual(await p.evaluate(()=>steps),[104,91,143]);await p.click('.clearTrace');
 await p.click('#next');assert.equal(await p.evaluate(()=>story),1);
 await p.locator('.stop .link').last().click();assert((await p.locator('mark').innerText()).includes('protect'));if(width===1420)await p.screenshot({path:dir+'/reader.png'});await p.click('#close');
-await p.click('#find');await p.fill('input[type=search]','path:Leela "hauler" "491221M" "pilot"');assert.equal(await p.locator('.result').count(),2);await p.locator('.result').first().click();await p.getByText('Trace to here').click();await p.click('#go');
+await p.click('#find');await p.fill('input[type=search]','path:Leela "hauler" "491221M" "pilot"');assert.equal(await p.locator('.result').count(),2);await p.locator('.result').first().click();await p.click('.traceHere:visible');await p.fill('#picker input','Durandal');await p.click('#picker .result[data-id="18"]');await p.waitForFunction(()=>active&&steps.length>1);
 let before=await p.evaluate(()=>steps);for(let n of ['orbit','atlas','pulse']){await p.click('[data-mode='+n+']');assert.deepEqual(await p.evaluate(()=>steps),before)}
 await p.click('[data-mode=atlas]');await p.click('#special button');assert.equal(await p.locator('.fragment').count(),2);await p.click('#close');
 await p.click('[data-mode=orbit]');await p.locator('#special input').press('ArrowRight');assert.equal(await p.evaluate(()=>rotation),1);
