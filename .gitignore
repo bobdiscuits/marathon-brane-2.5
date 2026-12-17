@@ -1,0 +1,7 @@
+.DS_Store
+outputs/
+node_modules/
+__pycache__/
+work/*.png
+work/layout
+work/alternates

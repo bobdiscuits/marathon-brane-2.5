@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.wasm binary
+*.zip binary
+*.gz binary
+*.mp4 binary
+*.png binary
+docs/index.html -diff
+work/docs.json -diff
+work/provenance.json -diff
